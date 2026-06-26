@@ -16,6 +16,9 @@ from isaaclab.utils import configclass
 # Pre-defined configs
 ##
 
+
+
+
 # assets path
 ASSET_DIR = Path("/home/lhs/fasten/source/fasten/fasten/tasks/manager_based/fasten/assets")
 TABLE_USD = ASSET_DIR / "props" / "table.usdc"
@@ -237,6 +240,8 @@ BOLT_CONFIG = RigidObjectCfg(
     spawn=sim_utils.UsdFileCfg(usd_path=str(BOLT_USD)),
     init_state=RigidObjectCfg.InitialStateCfg(
         pos=(0.5, 0.1, 1.05),
+        # Rotate local -Z, the bolt head direction, to world +Y.
+        rot=(0.7071, 0.7071, 0.0, 0.0),
     ),
 )
 
@@ -293,7 +298,8 @@ class FastenSceneCfg(InteractiveSceneCfg):
     # humanoid robot
     robot: ArticulationCfg = ROBOT_CONFIG.replace(prim_path="{ENV_REGEX_NS}/H1")
 
-    # RGB-D camera mounted under the robot camera_link prim
-    camera = CAMERA_CONFIG.replace(prim_path="{ENV_REGEX_NS}/H1/torso_link/camera_link/camera")
+    # RGB-D camera is intentionally not spawned for GT-pose RL tasks.
+    # Enable it in a vision-specific scene/env config and run with --enable_cameras.
+    # camera = CAMERA_CONFIG.replace(prim_path="{ENV_REGEX_NS}/H1/torso_link/camera_link/camera")
 
 

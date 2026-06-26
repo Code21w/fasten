@@ -21,6 +21,7 @@ def _register(id_name: str, cfg_name: tuple[str, str]):
 
 
 _register("Template-Fasten-v0", ("fasten_env_cfg", "FastenEnvCfg"))
-_register("Fasten-Reach-v0", ("fasten_reach_env_cfg", "FastenReachEnvCfg"))
-_register("Fasten-Grasp-v0", ("fasten_grasp_env_cfg", "FastenGraspEnvCfg"))
-_register("Fasten-AlignApproach-v0", ("fasten_align_approach_env_cfg", "FastenAlignApproachEnvCfg"))
+_register("Fasten-Bolt-LeftApproach-v0", ("fasten_bolt_left_approach_env_cfg", "FastenBoltLeftApproachEnvCfg"))
+_register("Fasten-Bolt-LeftAlign-v0", ("fasten_bolt_left_align_env_cfg", "FastenBoltLeftAlignEnvCfg"))
+_register("Fasten-Bolt-RightLift-v0", ("fasten_bolt_right_lift_env_cfg", "FastenBoltRightLiftEnvCfg"))
+_register("Fasten-Bolt-Handoff-v0", ("fasten_bolt_handoff_env_cfg", "FastenBoltHandoffEnvCfg"))

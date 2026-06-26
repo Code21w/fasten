@@ -5,11 +5,11 @@
 
 from isaaclab.utils import configclass
 
-from .fasten_reach_env_cfg import FastenReachEnvCfg
+from .fasten_bolt_left_align_env_cfg import FastenBoltLeftAlignEnvCfg
 
 
 @configclass
-class FastenEnvCfg(FastenReachEnvCfg):
-    """Backward-compatible default task config. Defaults to the reach stage."""
+class FastenEnvCfg(FastenBoltLeftAlignEnvCfg):
+    """Backward-compatible default task config. Defaults to left-hand bolt alignment."""
 
     pass

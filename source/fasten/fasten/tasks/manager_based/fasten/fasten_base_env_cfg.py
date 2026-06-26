@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 from isaaclab.envs import ManagerBasedRLEnvCfg
+from isaaclab.managers import EventTermCfg as EventTerm
 from isaaclab.managers import ObservationGroupCfg as ObsGroup
 from isaaclab.managers import ObservationTermCfg as ObsTerm
 from isaaclab.managers import SceneEntityCfg
@@ -34,7 +35,7 @@ ARM_JOINTS = [
     "right_wrist_yaw_joint",
 ]
 
-HAND_JOINTS = [
+LEFT_FINGER_JOINTS = [
     "L_thumb_proximal_yaw_joint",
     "L_thumb_proximal_pitch_joint",
     "L_thumb_intermediate_joint",
@@ -45,6 +46,9 @@ HAND_JOINTS = [
     "L_middle_intermediate_joint",
     "L_ring_proximal_joint",
     "L_ring_intermediate_joint",
+]
+
+RIGHT_FINGER_JOINTS = [
     "R_thumb_proximal_yaw_joint",
     "R_thumb_proximal_pitch_joint",
     "R_thumb_intermediate_joint",
@@ -57,10 +61,14 @@ HAND_JOINTS = [
     "R_ring_intermediate_joint",
 ]
 
+HAND_JOINTS = LEFT_FINGER_JOINTS + RIGHT_FINGER_JOINTS
+
 ARM_HAND_JOINTS = ARM_JOINTS + HAND_JOINTS
 RIGHT_HAND_CFG = SceneEntityCfg("robot", body_names=["R_hand_base_link"], preserve_order=True)
-LEFT_HAND_CFG = SceneEntityCfg("robot", body_names=["L_hand_base_link"], preserve_order=True)
+LEFT_HAND_CFG = SceneEntityCfg("robot", body_names=["L_middle_intermediate"], preserve_order=True)
 ARM_ENTITY_CFG = SceneEntityCfg("robot", joint_names=ARM_JOINTS, preserve_order=True)
+LEFT_FINGER_ENTITY_CFG = SceneEntityCfg("robot", joint_names=LEFT_FINGER_JOINTS, preserve_order=True)
+RIGHT_FINGER_ENTITY_CFG = SceneEntityCfg("robot", joint_names=RIGHT_FINGER_JOINTS, preserve_order=True)
 ARM_HAND_ENTITY_CFG = SceneEntityCfg("robot", joint_names=ARM_HAND_JOINTS, preserve_order=True)
 
 
@@ -71,7 +79,7 @@ class ArmActionsCfg:
     arm_joint_pos = mdp.JointPositionActionCfg(
         asset_name="robot",
         joint_names=ARM_JOINTS,
-        scale=0.20,
+        scale=0.10,
         use_default_offset=True,
         preserve_order=True,
     )
@@ -84,7 +92,7 @@ class ArmHandActionsCfg:
     arm_hand_joint_pos = mdp.JointPositionActionCfg(
         asset_name="robot",
         joint_names=ARM_HAND_JOINTS,
-        scale=0.12,
+        scale=0.05,
         use_default_offset=True,
         preserve_order=True,
     )
@@ -102,9 +110,15 @@ class ObservationsCfg:
         nut_pose = ObsTerm(func=mdp.nut_pose_w)
         bolt_to_nut = ObsTerm(func=mdp.bolt_to_nut_pos_w)
         right_hand_to_bolt = ObsTerm(func=mdp.right_hand_to_bolt_pos_w, params={"hand_cfg": RIGHT_HAND_CFG})
-        left_hand_to_nut = ObsTerm(func=mdp.left_hand_to_nut_pos_w, params={"hand_cfg": LEFT_HAND_CFG})
+        right_hand_to_bolt_thread = ObsTerm(
+            func=mdp.right_hand_to_bolt_thread_pos_w, params={"hand_cfg": RIGHT_HAND_CFG}
+        )
+        left_hand_to_bolt_head = ObsTerm(func=mdp.left_hand_to_bolt_head_pos_w, params={"hand_cfg": LEFT_HAND_CFG})
+        right_hand_to_nut = ObsTerm(func=mdp.right_hand_to_nut_pos_w, params={"hand_cfg": RIGHT_HAND_CFG})
+        bolt_tip_to_nut_hole = ObsTerm(func=mdp.bolt_tip_to_nut_hole_pos_w)
         axis_alignment = ObsTerm(func=mdp.bolt_nut_axis_alignment_obs)
         lateral_error = ObsTerm(func=mdp.bolt_nut_lateral_error_obs)
+        axial_progress = ObsTerm(func=mdp.bolt_nut_axial_progress_obs)
 
         def __post_init__(self) -> None:
             self.enable_corruption = False
@@ -115,13 +129,21 @@ class ObservationsCfg:
 
 @configclass
 class EventCfg:
-    """Reset/randomization events.
+    """Reset/domain randomization events."""
 
-    The first GT-pose environments intentionally use configured initial poses only. Object pose randomization
-    should be added after the base rewards are verified.
-    """
-
-    pass
+    randomize_bolt_rotation = EventTerm(
+        func=mdp.reset_root_state_uniform,
+        mode="reset",
+        params={
+            "asset_cfg": SceneEntityCfg("bolt"),
+            "pose_range": {
+                "roll": (-3.14159, 3.14159),
+                "pitch": (-3.14159, 3.14159),
+                "yaw": (-3.14159, 3.14159),
+            },
+            "velocity_range": {},
+        },
+    )
 
 
 @configclass
