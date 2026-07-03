@@ -239,16 +239,16 @@ TABLE_CONFIG = AssetBaseCfg(
 BOLT_CONFIG = RigidObjectCfg(
     spawn=sim_utils.UsdFileCfg(usd_path=str(BOLT_USD)),
     init_state=RigidObjectCfg.InitialStateCfg(
-        pos=(0.5, 0.1, 1.05),
-        # Rotate local -Z, the bolt head direction, to world +Y.
-        rot=(0.7071, 0.7071, 0.0, 0.0),
+        pos=(0.5, 0.01, 0.97247),
+        # Rotate local -Z, the bolt head direction, around world X by -90 degrees.
+        rot=(0.7071, -0.7071, 0.0, 0.0),
     ),
 )
 
 NUT_CONFIG = RigidObjectCfg(
     spawn=sim_utils.UsdFileCfg(usd_path=str(NUT_USD)),
     init_state=RigidObjectCfg.InitialStateCfg(
-        pos=(0.5, -0.1, 1.02),
+        pos=(0.5, -0.3, 1.02),
     ),
 )
 

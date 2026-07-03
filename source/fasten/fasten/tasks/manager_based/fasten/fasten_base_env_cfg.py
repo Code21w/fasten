@@ -129,22 +129,22 @@ class ObservationsCfg:
 
 @configclass
 class EventCfg:
-    """Reset/domain randomization events."""
+    # """Reset/domain randomization events."""
 
-    randomize_bolt_rotation = EventTerm(
-        func=mdp.reset_root_state_uniform,
-        mode="reset",
-        params={
-            "asset_cfg": SceneEntityCfg("bolt"),
-            "pose_range": {
-                "roll": (-3.14159, 3.14159),
-                "pitch": (-3.14159, 3.14159),
-                "yaw": (-3.14159, 3.14159),
-            },
-            "velocity_range": {},
-        },
-    )
-
+    # randomize_bolt_rotation = EventTerm(
+    #     func=mdp.reset_root_state_uniform,
+    #     mode="reset",
+    #     params={
+    #         "asset_cfg": SceneEntityCfg("bolt"),
+    #         "pose_range": {
+    #             "roll": (-3.14159, 3.14159),
+    #             "pitch": (-3.14159, 3.14159),
+    #             "yaw": (-3.14159, 3.14159),
+    #         },
+    #         "velocity_range": {},
+    #     },
+    # )
+    pass
 
 @configclass
 class FastenBaseEnvCfg(ManagerBasedRLEnvCfg):
@@ -161,7 +161,7 @@ class FastenBaseEnvCfg(ManagerBasedRLEnvCfg):
         self.viewer.lookat = (0.4, 0.0, 0.9)
         self.sim.dt = 1 / 120
         self.sim.render_interval = self.decimation
-        self.sim.physx.gpu_collision_stack_size = 2**29
+        self.sim.physx.gpu_collision_stack_size = 2**31
         self.sim.physx.gpu_max_rigid_contact_count = 2**24
         self.sim.physx.gpu_max_rigid_patch_count = 2**18
 
